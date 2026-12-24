@@ -1,40 +1,110 @@
 ---
-title: Connect VoltView to Claude
-description: Ask Claude about your business energy use, costs, bills and tariffs.
+title: Connect VoltView to Claude, ChatGPT and Copilot
+sidebarTitle: Claude, ChatGPT and Copilot
+description: Ask your AI assistant about your business energy use, costs, bills and tariffs.
 ---
 
-Connect your VoltView account to Claude to ask questions about the sites you manage. Access is read-only. You sign in with your usual VoltView account and do not need an API key.
+The VoltView MCP server lets AI assistants read your VoltView data, so you can ask questions about the sites you manage. Access is read-only.
+
+The server URL is:
+
+```text
+https://api.voltview.co.uk/mcp
+```
+
+This URL is for AI assistants. Opening it in a browser shows an error, which is expected.
 
 ## Before you start
 
-You need:
+You need a VoltView account with access to at least one site. [Register](/register) if you do not have one.
 
-- a VoltView account with access to at least one site. [Join VoltView](https://www.voltview.co.uk) if you do not have one.
-- a Claude account. The Free plan allows one custom connector.
-- on a Claude Team or Enterprise plan, an Owner to add the connector for your organisation first.
+| Assistant | How you connect | What you need |
+| --- | --- | --- |
+| [Claude](#claude) | Sign in to VoltView | Any Claude plan. On Team and Enterprise, an Owner adds VoltView first. |
+| [ChatGPT](#chatgpt) | Sign in to VoltView | ChatGPT on the web. On Business, Enterprise and Edu, an admin may need to add VoltView first. |
+| [Microsoft Copilot](#microsoft-copilot) | VoltView API key | Copilot Studio, and a VoltView account that can create API keys. |
 
-## Connect
-
-Complete the first connection in a web browser. The VoltView mobile app cannot approve it.
+## Claude
 
 <Steps>
-  <Step title="Add VoltView in Claude">
+  <Step title="Add VoltView">
     Open [Connectors](https://claude.ai/customize/connectors) in Claude. If VoltView is listed, select it.
 
-    If it is not listed, select **Add**, then **Add custom connector**. Enter `https://api.voltview.co.uk/mcp`, keep the sign-in settings Claude detects, and select **Add**.
+    If it is not listed, select **Add**, then **Add custom connector**. Enter the server URL, keep the sign-in settings Claude detects, and select **Add**. The Free plan allows one custom connector.
 
     On a Team or Enterprise plan, an Owner does this in [Organization settings > Connectors](https://claude.ai/admin-settings/connectors). Each member then connects their own VoltView account.
   </Step>
-  <Step title="Sign in to VoltView">
-    Select **Connect** in Claude. VoltView opens in your browser. Sign in if you are asked to.
-  </Step>
-  <Step title="Allow access">
-    Check the account, business and number of sites, then select **Allow access**. Select **Use another account** if the details are wrong, or **Cancel** to stop.
+  <Step title="Connect and allow access">
+    Select **Connect**. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
   </Step>
   <Step title="Ask a question">
     Return to Claude and ask: "List my VoltView sites."
   </Step>
 </Steps>
+
+### Claude Code
+
+Run this command, then use `/mcp` in Claude Code to sign in to VoltView:
+
+```bash
+claude mcp add --transport http voltview https://api.voltview.co.uk/mcp
+```
+
+## ChatGPT
+
+<Steps>
+  <Step title="Add VoltView">
+    Open [Plugins](https://chatgpt.com/plugins) in ChatGPT on the web. If VoltView is listed, select it.
+
+    If it is not listed, select the plus button, then **Add custom MCP server**. Name it VoltView, enter the server URL and choose **OAuth**. Review the warning, select **I understand and want to continue**, then **Create as a plugin**.
+
+    If you cannot see this option, your plan or workspace may not allow it. Ask your workspace admin.
+  </Step>
+  <Step title="Connect and allow access">
+    Install the plugin and connect it. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
+  </Step>
+  <Step title="Ask a question">
+    Start a new chat, type `@`, select VoltView and ask: "List my VoltView sites."
+  </Step>
+</Steps>
+
+## Microsoft Copilot
+
+Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com). Copilot connects with a VoltView API key. Signing in to VoltView from Copilot is not supported yet.
+
+<Steps>
+  <Step title="Create a VoltView API key">
+    In [VoltView](https://portal.voltview.co.uk/settings/api-keys), open **Settings → API keys** and select **New key**. Name it Copilot, choose the sites it can read and select **Create API key**. Copy the key, because it is shown only once.
+
+    If you cannot see **API keys**, contact [support@voltview.co.uk](mailto:support@voltview.co.uk).
+  </Step>
+  <Step title="Add VoltView to your agent">
+    In Copilot Studio, open your agent and go to **Tools**. Select **Add a tool**, **New tool**, then **Model Context Protocol**. Enter:
+
+    | Field | Value |
+    | --- | --- |
+    | Server name | VoltView |
+    | Server description | Reads business energy use, costs, supplier bills and tariffs from VoltView. |
+    | Server URL | `https://api.voltview.co.uk/mcp` |
+    | Authentication | API key |
+    | Type | Header |
+    | Header name | `x-api-key` |
+
+    Select **Create**.
+  </Step>
+  <Step title="Connect with your key">
+    Select **Create a new connection**, paste your VoltView API key, then select **Add to agent**.
+  </Step>
+  <Step title="Ask a question">
+    Test the agent and ask: "List my VoltView sites."
+  </Step>
+</Steps>
+
+<Warning>
+Anyone using an agent connected with your key can see the VoltView data that key can read. Limit the key to the sites they need, and check who the agent is shared with.
+</Warning>
+
+Your organisation's Power Platform data policies may block the connection. If so, ask your Microsoft admin to allow it. See [Microsoft's guide](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent).
 
 ## Questions to try
 
@@ -46,7 +116,7 @@ Replace the site name with one of yours.
 - "List the latest supplier bills for High Street."
 - "What electricity tariff is High Street on, and where did the rates come from?"
 
-## What Claude can read
+## What your assistant can read
 
 | Tool | What it returns |
 | --- | --- |
@@ -59,38 +129,39 @@ Replace the site name with one of yours.
 | `list_invoices` | Supplier bill summaries, amounts and bill-check findings. |
 | `get_tariffs` | The rates, standing charges and contract dates stored for a site, with the source of each rate. |
 
-Claude can only read sites your VoltView account can access. This follows your VoltView permissions, so a site you gain or lose access to changes in Claude without reconnecting.
+Your assistant can only read sites your VoltView account can access. If you signed in to connect, sites you gain or lose access to update without reconnecting. A Copilot connection is limited to the sites chosen for its API key.
 
 Bill documents and download links are not shared. A bill is left out if it includes a supply you cannot access.
 
-Claude cannot change your VoltView data, link supplier accounts, switch supplier or request quotes through this connection.
+Your assistant cannot change your VoltView data, link supplier accounts, switch supplier or request quotes through this connection.
 
 ## Accuracy
 
-VoltView may not hold every bill or reading for a site. Ask Claude which dates an answer covers and how much of it is estimated. A missing reading does not mean the site used no energy.
+VoltView may not hold every bill or reading for a site. Ask which dates an answer covers and how much of it is estimated. A missing reading does not mean the site used no energy.
 
-Claude can make mistakes. Check important figures in VoltView or on the supplier bill before you act on them.
+AI assistants can make mistakes. Check important figures in VoltView or on the supplier bill before you act on them.
 
 ## Disconnect
 
-1. In [VoltView](https://portal.voltview.co.uk/settings/connected-apps), open **Settings → Connected apps**.
-2. Find **Claude** and select **Disconnect**. Claude can no longer read your VoltView data.
-3. Remove VoltView from your connectors in Claude if you no longer want it listed.
+For Claude or ChatGPT, open **Settings → Connected apps** in [VoltView](https://portal.voltview.co.uk/settings/connected-apps), find the assistant and select **Disconnect**.
 
-Disconnecting does not delete information already in your Claude conversations. You can delete those in Claude.
+For Copilot, open **Settings → API keys** in [VoltView](https://portal.voltview.co.uk/settings/api-keys) and delete the key you created for it.
+
+The assistant can no longer read your VoltView data. You can then remove VoltView from the assistant. Disconnecting does not delete information already in your conversations.
 
 ## Privacy
 
-When you use the connection, the VoltView data needed to answer your question is sent to Anthropic, which provides Claude. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy) and [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy).
+When you ask a question, the VoltView data needed to answer it is sent to the company that provides your assistant. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy) and the policies of [Anthropic](https://www.anthropic.com/legal/privacy), [OpenAI](https://openai.com/policies/privacy-policy/) or [Microsoft](https://privacy.microsoft.com/privacystatement).
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| The connection request has expired | Start again from Claude, and finish in the same browser. |
+| The connection request has expired | Start again from your assistant, and finish in the same browser. |
 | Your account has no accessible sites | Add a site in VoltView, or ask your VoltView administrator for access, then connect again. |
 | This account cannot use the VoltView connection | Contact support to have it turned on for your account. |
-| Claude asks you to connect again | Sign in again. A connection lasts up to 30 days. |
+| Claude or ChatGPT asks you to connect again | Sign in again. A connection lasts up to 30 days. |
+| Copilot cannot connect | Check the header name is `x-api-key` and that the key has not been deleted. |
 | A site is missing | Check that you can see it in VoltView with the same account. |
 | No readings, costs or bills | Ask about a different period. VoltView may not hold data for those dates. |
 | Too many requests | Wait a minute, then try again. |
@@ -102,7 +173,7 @@ For help, email [support@voltview.co.uk](mailto:support@voltview.co.uk) with the
 
 - Server URL: `https://api.voltview.co.uk/mcp`
 - Transport: Streamable HTTP
-- Sign-in: OAuth 2.1 with PKCE
+- Sign-in: OAuth 2.1 with PKCE, or an API key in the `x-api-key` header
 - Limit: 60 requests a minute for each connection
 - Lists: 50 records a page by default, up to 100. Pass `nextOffset` as `offset` until it is null.
 - Periods: ISO 8601 times with a timezone. The start is included and the end is not. Daily and longer periods use UTC midnight, up to 1,000 time buckets.
