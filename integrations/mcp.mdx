@@ -3,74 +3,106 @@ title: Connect VoltView to Claude
 description: Ask Claude about your business energy use, costs, bills and tariffs.
 ---
 
-Connect your VoltView account to Claude to ask questions about the sites you manage. Sign in to VoltView, review the access summary and select **Connect to Claude**. You do not need to create or copy an API key.
+Connect your VoltView account to Claude to ask questions about the sites you manage. Access is read-only. You sign in with your usual VoltView account and do not need an API key.
 
-<Note>
-The connector is being introduced to approved accounts first. If it is not available for your account, contact [support@voltview.co.uk](mailto:support@voltview.co.uk). Directory availability depends on Anthropic's review.
-</Note>
+## Before you start
+
+You need:
+
+- a VoltView account with access to at least one site. [Join VoltView](https://www.voltview.co.uk) if you do not have one.
+- a Claude account. The Free plan allows one custom connector.
+- on a Claude Team or Enterprise plan, an Owner to add the connector for your organisation first.
 
 ## Connect
 
-You need a VoltView account with at least one accessible site and a Claude account that supports connectors. Your organisation may require an owner or administrator to enable it.
+Complete the first connection in a web browser. The VoltView mobile app cannot approve it.
 
-1. In Claude, open **Settings → Connectors**. Select VoltView when it is available in the directory. For a pilot custom connector, use `https://api.voltview.co.uk/mcp`.
-2. Select **Connect**. VoltView opens in your browser.
-3. If you are signed out, use your usual VoltView email link or six-digit code. You return to the connection automatically. Keep the link in the same browser; if it opens on another device, request a new code in the original browser and enter it there.
-4. Check the service name, email, business, sites and read permissions, then select **Connect to Claude**. Choose **Use another account** if the details are wrong, or **Cancel** to stop.
-5. Return to Claude and ask it to list your VoltView sites.
+<Steps>
+  <Step title="Add VoltView in Claude">
+    Open [Connectors](https://claude.ai/customize/connectors) in Claude. If VoltView is listed, select it.
 
-Your web browser remembers your VoltView sign-in across tabs and restarts until you sign out. Sign out on shared computers. Native app sessions are unchanged.
+    If it is not listed, select **Add**, then **Add custom connector**. Enter `https://api.voltview.co.uk/mcp`, keep the sign-in settings Claude detects, and select **Add**.
 
-## What Claude can access
+    On a Team or Enterprise plan, an Owner does this in [Organization settings > Connectors](https://claude.ai/admin-settings/connectors). Each member then connects their own VoltView account.
+  </Step>
+  <Step title="Sign in to VoltView">
+    Select **Connect** in Claude. VoltView opens in your browser. Sign in if you are asked to.
+  </Step>
+  <Step title="Allow access">
+    Check the account, business and number of sites, then select **Allow access**. Select **Use another account** if the details are wrong, or **Cancel** to stop.
+  </Step>
+  <Step title="Ask a question">
+    Return to Claude and ask: "List my VoltView sites."
+  </Step>
+</Steps>
 
-Access is read-only and limited to the sites shown when you connect. Removing your access to a site takes effect on the next request. To include sites added later, disconnect and reconnect.
+## Questions to try
+
+Replace the site name with one of yours.
+
+- "How have my energy costs changed over the last five years?"
+- "How much electricity did High Street use last month? Show measured and estimated readings separately."
+- "Compare the modelled energy costs at High Street for the last two complete months."
+- "List the latest supplier bills for High Street."
+- "What electricity tariff is High Street on, and where did the rates come from?"
+
+## What Claude can read
 
 | Tool | What it returns |
 | --- | --- |
-| `list_sites` | Accessible sites, their IDs, names, postcodes and recent data quality. |
-| `get_site_meters` | The meters at a selected site, their utility and supplier details. |
-| `get_consumption` | Stored consumption in kWh for a chosen period, with measured and estimated readings identified. |
-| `get_modelled_costs` | Calculated costs in GBP including VAT. These are estimates from stored readings and rates, not supplier invoice totals. |
-| `list_invoices` | Supplier bill summaries, dates and amounts. No PDFs, download links or document contents. |
-| `get_tariffs` | Stored rates, contract dates and the source of each rate. |
+| `list_sites` | Your sites, with their names, postcodes and meter counts. |
+| `get_site_meters` | The electricity and gas meters at a site. |
+| `get_building_fabric` | Verified building details for a site, such as age, construction, glazing and floor areas. |
+| `get_consumption` | Energy use in kWh over a period, with readings marked as measured or estimated. |
+| `get_modelled_costs` | Costs including VAT, calculated from readings and rates. These are separate from supplier bill totals. |
+| `get_cost_history` | How costs have changed over 1 to 10 years, for one site or all your sites. Costs exclude VAT, and the billed and estimated shares are shown. |
+| `list_invoices` | Supplier bill summaries, amounts and bill-check findings. |
+| `get_tariffs` | The rates, standing charges and contract dates stored for a site, with the source of each rate. |
 
-The connector cannot change data, start collection, link supplier accounts, request quotes or make purchases. A bill covering sites you cannot access is omitted in full.
+Claude can only read sites your VoltView account can access. This follows your VoltView permissions, so a site you gain or lose access to changes in Claude without reconnecting.
 
-## Try these prompts
+Bill documents and download links are not shared. A bill is left out if it includes a supply you cannot access.
 
-- “List my VoltView sites, then show the meters at the first site.”
-- “How much electricity did this site use last month? Separate measured and estimated consumption.”
-- “Compare this site's calculated energy costs for the last two complete months. Explain any gaps in the data.”
-- “Show the latest supplier invoice summaries for this site. Keep invoiced amounts separate from calculated costs.”
-- “Which electricity tariff is this site on? Show the rates, their units and where they came from.”
+Claude cannot change your VoltView data, link supplier accounts, switch supplier or request quotes through this connection.
 
-Start with a site name. Claude can use `list_sites` to find its ID before calling the other tools.
+## Accuracy
+
+VoltView may not hold every bill or reading for a site. Ask Claude which dates an answer covers and how much of it is estimated. A missing reading does not mean the site used no energy.
+
+Claude can make mistakes. Check important figures in VoltView or on the supplier bill before you act on them.
 
 ## Disconnect
 
-In VoltView, open **Settings → API keys**, find **Claude connector**, and select **Disconnect**. The next data request is denied, including requests using previously issued tokens. Remove the connector in Claude as well if you no longer want it displayed there.
+1. In [VoltView](https://portal.voltview.co.uk/settings/connected-apps), open **Settings → Connected apps**.
+2. Find **Claude** and select **Disconnect**. Claude can no longer read your VoltView data.
+3. Remove VoltView from your connectors in Claude if you no longer want it listed.
 
-Disconnection does not remove answers already returned to Claude. Their storage and use are governed by your Claude account settings and Anthropic's terms. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy).
+Disconnecting does not delete information already in your Claude conversations. You can delete those in Claude.
+
+## Privacy
+
+When you use the connection, the VoltView data needed to answer your question is sent to Anthropic, which provides Claude. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy) and [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy).
 
 ## Troubleshooting
 
-| Message or symptom | What to do |
+| Problem | What to do |
 | --- | --- |
-| Connection expired or opened in another browser | Start a new connection from Claude in the browser where you will sign in. |
-| Account cannot connect | Check you used the right account and that it has sites. Contact support if access is still unavailable. |
-| Email link opened on another device | Return to the original browser, request a new code and enter it there. No connection is approved on the other device. |
-| Account or sites changed during consent | Reload, review the new details and approve again. |
-| A newly added site is missing | Disconnect and reconnect to approve the updated site list. |
-| No readings or costs | Try a period covered by the site's stored data. Missing consumption is not a measured zero. |
-| Too many requests | Wait a minute and retry. |
-| Connection stopped working | Reconnect from Claude. If that fails, contact support with the time and message shown, never a token, code or API key. |
+| The connection request has expired | Start again from Claude, and finish in the same browser. |
+| Your account has no accessible sites | Add a site in VoltView, or ask your VoltView administrator for access, then connect again. |
+| This account cannot use the VoltView connection | Contact support to have it turned on for your account. |
+| Claude asks you to connect again | Sign in again. A connection lasts up to 30 days. |
+| A site is missing | Check that you can see it in VoltView with the same account. |
+| No readings, costs or bills | Ask about a different period. VoltView may not hold data for those dates. |
+| Too many requests | Wait a minute, then try again. |
+| A request took too long | Ask about one site or a shorter period. |
 
-## Technical limits
+For help, email [support@voltview.co.uk](mailto:support@voltview.co.uk) with the time and the message you saw. Do not send passwords, sign-in codes or API keys.
 
-The remote connector uses Streamable HTTP and OAuth with PKCE. The existing desktop extension remains supported; this release is for the remote connector.
+## Technical details
 
-Lists return up to 100 records per page (50 by default). Follow `nextOffset` until it is null. Periods are limited to three years and 1,000 returned buckets. Choose a shorter period or coarser granularity if needed.
-
-Use ISO timestamps with a timezone. Consumption uses a start-inclusive, end-exclusive period. Daily and monthly costs include the UTC days touched by the period; hourly costs include the end timestamp. Use midnight UTC boundaries for full-day reports. Tariff rates are decimal strings in pence per kWh, and standing charges are pence per day.
-
-For help, email [support@voltview.co.uk](mailto:support@voltview.co.uk).
+- Server URL: `https://api.voltview.co.uk/mcp`
+- Transport: Streamable HTTP
+- Sign-in: OAuth 2.1 with PKCE
+- Limit: 60 requests a minute for each connection
+- Lists: 50 records a page by default, up to 100. Pass `nextOffset` as `offset` until it is null.
+- Periods: ISO 8601 times with a timezone. The start is included and the end is not. Daily and longer periods use UTC midnight, up to 1,000 time buckets.
