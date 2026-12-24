@@ -1,7 +1,7 @@
 ---
-title: Connect VoltView to Claude, ChatGPT and Copilot
-sidebarTitle: Claude, ChatGPT and Copilot
-description: Ask your AI assistant about your business energy use, costs, bills and tariffs.
+title: Connect VoltView to your AI assistant
+sidebarTitle: AI assistants (MCP)
+description: Use VoltView in Claude, ChatGPT, Microsoft Copilot, Grok, Gemini CLI, Cursor and VS Code.
 ---
 
 The VoltView MCP server lets AI assistants read your VoltView data, so you can ask questions about the sites you manage. Access is read-only.
@@ -16,13 +16,16 @@ This URL is for AI assistants. Opening it in a browser shows an error, which is 
 
 ## Before you start
 
-You need a VoltView account with access to at least one site. [Register](/register) if you do not have one.
+You need a VoltView account with access to at least one site. [Register](/register) if you do not have one. You sign in to VoltView from your assistant, so you do not need an API key.
 
-| Assistant | How you connect | What you need |
-| --- | --- | --- |
-| [Claude](#claude) | Sign in to VoltView | Any Claude plan. On Team and Enterprise, an Owner adds VoltView first. |
-| [ChatGPT](#chatgpt) | Sign in to VoltView | ChatGPT on the web. On Business, Enterprise and Edu, an admin may need to add VoltView first. |
-| [Microsoft Copilot](#microsoft-copilot) | VoltView API key | Copilot Studio, and a VoltView account that can create API keys. |
+| Assistant | What you need |
+| --- | --- |
+| [Claude](#claude) | Any Claude plan. On Team and Enterprise, an Owner adds VoltView first. |
+| [ChatGPT](#chatgpt) | ChatGPT on the web. On Business, Enterprise and Edu, an admin may need to add VoltView first. |
+| [Microsoft Copilot](#microsoft-copilot) | An agent in Copilot Studio. |
+| [Grok](#grok) | Grok on the web. |
+| [Gemini CLI](#gemini-cli) | Gemini CLI on your computer. The Gemini app is not supported yet. |
+| [Cursor](#cursor) and [VS Code](#vs-code) | The desktop app. |
 
 ## Claude
 
@@ -70,30 +73,24 @@ claude mcp add --transport http voltview https://api.voltview.co.uk/mcp
 
 ## Microsoft Copilot
 
-Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com). Copilot connects with a VoltView API key. Signing in to VoltView from Copilot is not supported yet.
+Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com).
 
 <Steps>
-  <Step title="Create a VoltView API key">
-    In [VoltView](https://portal.voltview.co.uk/settings/api-keys), open **Settings → API keys** and select **New key**. Name it Copilot, choose the sites it can read and select **Create API key**. Copy the key, because it is shown only once.
-
-    If you cannot see **API keys**, contact [support@voltview.co.uk](mailto:support@voltview.co.uk).
-  </Step>
   <Step title="Add VoltView to your agent">
-    In Copilot Studio, open your agent and go to **Tools**. Select **Add a tool**, **New tool**, then **Model Context Protocol**. Enter:
+    Open your agent and go to **Tools**. Select **Add a tool**, **New tool**, then **Model Context Protocol**. Enter:
 
     | Field | Value |
     | --- | --- |
     | Server name | VoltView |
     | Server description | Reads business energy use, costs, supplier bills and tariffs from VoltView. |
     | Server URL | `https://api.voltview.co.uk/mcp` |
-    | Authentication | API key |
-    | Type | Header |
-    | Header name | `x-api-key` |
+    | Authentication | OAuth 2.0 |
+    | Type | Dynamic discovery |
 
-    Select **Create**.
+    Select **Create**, then **Next**.
   </Step>
-  <Step title="Connect with your key">
-    Select **Create a new connection**, paste your VoltView API key, then select **Add to agent**.
+  <Step title="Connect and allow access">
+    Select **Create a new connection**. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**. Select **Add to agent**.
   </Step>
   <Step title="Ask a question">
     Test the agent and ask: "List my VoltView sites."
@@ -101,10 +98,66 @@ Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com
 </Steps>
 
 <Warning>
-Anyone using an agent connected with your key can see the VoltView data that key can read. Limit the key to the sites they need, and check who the agent is shared with.
+Only allow access if you are connecting an agent you trust. Before you share an agent, check whether other people will use their own VoltView connection or yours.
 </Warning>
 
 Your organisation's Power Platform data policies may block the connection. If so, ask your Microsoft admin to allow it. See [Microsoft's guide](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent).
+
+## Grok
+
+<Steps>
+  <Step title="Add VoltView">
+    Open [Connectors](https://grok.com/connectors) in Grok. Select **New Connector**, then **Custom**, and enter the server URL.
+  </Step>
+  <Step title="Connect and allow access">
+    Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
+  </Step>
+  <Step title="Ask a question">
+    Start a new chat and ask: "List my VoltView sites."
+  </Step>
+</Steps>
+
+## Gemini CLI
+
+<Steps>
+  <Step title="Add VoltView">
+    Run this command:
+
+    ```bash
+    gemini mcp add --transport http voltview https://api.voltview.co.uk/mcp
+    ```
+  </Step>
+  <Step title="Connect and allow access">
+    Start Gemini CLI and enter `/mcp auth voltview`. Your browser opens. Sign in to VoltView if you are asked to, then select **Allow access**.
+  </Step>
+  <Step title="Ask a question">
+    Enter `/mcp list` to check VoltView is connected, then ask: "List my VoltView sites."
+  </Step>
+</Steps>
+
+## Cursor
+
+Add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "voltview": {
+      "url": "https://api.voltview.co.uk/mcp"
+    }
+  }
+}
+```
+
+Restart Cursor, open its MCP settings and connect VoltView. Your browser opens so you can sign in and select **Allow access**.
+
+## VS Code
+
+Open the Command Palette, run **MCP: Add Server** and choose **HTTP**. Enter the server URL and name it `voltview`. Your browser opens so you can sign in and select **Allow access**.
+
+## Other apps
+
+VoltView only accepts sign-ins from the apps on this page. To connect another app that supports MCP over Streamable HTTP, create an API key in [Settings → API keys](https://portal.voltview.co.uk/settings/api-keys) and send it in the `x-api-key` header. Keep the key private, and limit it to the sites the app needs.
 
 ## Questions to try
 
@@ -129,7 +182,7 @@ Replace the site name with one of yours.
 | `list_invoices` | Supplier bill summaries, amounts and bill-check findings. |
 | `get_tariffs` | The rates, standing charges and contract dates stored for a site, with the source of each rate. |
 
-Your assistant can only read sites your VoltView account can access. If you signed in to connect, sites you gain or lose access to update without reconnecting. A Copilot connection is limited to the sites chosen for its API key.
+Your assistant can only read sites your VoltView account can access. Sites you gain or lose access to update without reconnecting. If you connected with an API key, the assistant is limited to the sites chosen for that key.
 
 Bill documents and download links are not shared. A bill is left out if it includes a supply you cannot access.
 
@@ -143,15 +196,15 @@ AI assistants can make mistakes. Check important figures in VoltView or on the s
 
 ## Disconnect
 
-For Claude or ChatGPT, open **Settings → Connected apps** in [VoltView](https://portal.voltview.co.uk/settings/connected-apps), find the assistant and select **Disconnect**.
+Open **Settings → Connected apps** in [VoltView](https://portal.voltview.co.uk/settings/connected-apps), find the assistant and select **Disconnect**.
 
-For Copilot, open **Settings → API keys** in [VoltView](https://portal.voltview.co.uk/settings/api-keys) and delete the key you created for it.
+If you connected with an API key, open **Settings → API keys** in [VoltView](https://portal.voltview.co.uk/settings/api-keys) and delete that key.
 
 The assistant can no longer read your VoltView data. You can then remove VoltView from the assistant. Disconnecting does not delete information already in your conversations.
 
 ## Privacy
 
-When you ask a question, the VoltView data needed to answer it is sent to the company that provides your assistant. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy) and the policies of [Anthropic](https://www.anthropic.com/legal/privacy), [OpenAI](https://openai.com/policies/privacy-policy/) or [Microsoft](https://privacy.microsoft.com/privacystatement).
+When you ask a question, the VoltView data needed to answer it is sent to the company that provides your assistant. See the [VoltView privacy policy](https://www.voltview.co.uk/privacy-policy) and the policies of [Anthropic](https://www.anthropic.com/legal/privacy), [OpenAI](https://openai.com/policies/privacy-policy/), [Microsoft](https://privacy.microsoft.com/privacystatement), [xAI](https://x.ai/legal/privacy-policy), [Google](https://policies.google.com/privacy) or [Cursor](https://cursor.com/privacy).
 
 ## Troubleshooting
 
@@ -160,8 +213,9 @@ When you ask a question, the VoltView data needed to answer it is sent to the co
 | The connection request has expired | Start again from your assistant, and finish in the same browser. |
 | Your account has no accessible sites | Add a site in VoltView, or ask your VoltView administrator for access, then connect again. |
 | This account cannot use the VoltView connection | Contact support to have it turned on for your account. |
-| Claude or ChatGPT asks you to connect again | Sign in again. A connection lasts up to 30 days. |
-| Copilot cannot connect | Check the header name is `x-api-key` and that the key has not been deleted. |
+| Your assistant asks you to connect again | Sign in again. A connection lasts up to 30 days. |
+| This app is not supported | Use an app on this page, or connect with an [API key](#other-apps). |
+| Copilot cannot connect | Check that you chose **OAuth 2.0** and **Dynamic discovery**, and ask your Microsoft admin whether a data policy blocks it. |
 | A site is missing | Check that you can see it in VoltView with the same account. |
 | No readings, costs or bills | Ask about a different period. VoltView may not hold data for those dates. |
 | Too many requests | Wait a minute, then try again. |
