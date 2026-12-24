@@ -6,7 +6,7 @@ description: Use VoltView in Claude, ChatGPT, Microsoft Copilot, Grok, Gemini CL
 
 The VoltView MCP server lets AI assistants read your VoltView data, so you can ask questions about the sites you manage. Access is read-only.
 
-The server URL is:
+Use this server URL in your assistant.
 
 ```text
 https://api.voltview.co.uk/mcp
@@ -22,10 +22,11 @@ You need a VoltView account with access to at least one site. [Register](/regist
 | --- | --- |
 | [Claude](#claude) | Any Claude plan. On Team and Enterprise, an Owner adds VoltView first. |
 | [ChatGPT](#chatgpt) | ChatGPT on the web. On Business, Enterprise and Edu, an admin may need to add VoltView first. |
-| [Microsoft Copilot](#microsoft-copilot) | An agent in Copilot Studio. |
+| [Microsoft Copilot](#microsoft-copilot) | An agent in Copilot Studio and an environment with Dataverse. |
 | [Grok](#grok) | Grok on the web. |
 | [Gemini CLI](#gemini-cli) | Gemini CLI on your computer. The Gemini app is not supported yet. |
-| [Cursor](#cursor) and [VS Code](#vs-code) | The desktop app. |
+| [Cursor](#cursor) | Cursor on your computer or the Cursor CLI. |
+| [VS Code](#vs-code) | The desktop app with MCP enabled. |
 
 ## Claude
 
@@ -35,13 +36,13 @@ You need a VoltView account with access to at least one site. [Register](/regist
 
     If it is not listed, select **Add**, then **Add custom connector**. Enter the server URL, keep the sign-in settings Claude detects, and select **Add**. The Free plan allows one custom connector.
 
-    On a Team or Enterprise plan, an Owner does this in [Organization settings > Connectors](https://claude.ai/admin-settings/connectors). Each member then connects their own VoltView account.
+    On a Team or Enterprise plan, an Owner first adds VoltView in [Organization settings > Connectors](https://claude.ai/admin-settings/connectors). Each member then opens **Connectors**, finds VoltView under **From your organization** and connects their own account.
   </Step>
   <Step title="Connect and allow access">
     Select **Connect**. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
   </Step>
   <Step title="Ask a question">
-    Return to Claude and ask: "List my VoltView sites."
+    Return to Claude and ask “List my VoltView sites.”
   </Step>
 </Steps>
 
@@ -64,20 +65,24 @@ claude mcp add --transport http voltview https://api.voltview.co.uk/mcp
     If you cannot see this option, your plan or workspace may not allow it. Ask your workspace admin.
   </Step>
   <Step title="Connect and allow access">
-    Install the plugin and connect it. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
+    Install the plugin and select **Connect**. If ChatGPT prompts you to continue to VoltView, select **Continue**. Sign in to VoltView, check the account, business and number of sites, then select **Allow access**.
   </Step>
   <Step title="Ask a question">
-    Start a new chat, type `@`, select VoltView and ask: "List my VoltView sites."
+    Start a new chat, type `@`, select VoltView and ask “List my VoltView sites.”
   </Step>
 </Steps>
 
 ## Microsoft Copilot
 
-Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com).
+Use [Copilot Studio](https://copilotstudio.microsoft.com) with an agent that uses standard orchestration. Choose an environment with Dataverse where you can add tools. If no suitable environment appears, ask your Microsoft administrator for access.
+
+These steps cover Copilot Studio. A Microsoft 365 plugin that requires a client secret cannot use this sign-in method.
 
 <Steps>
   <Step title="Add VoltView to your agent">
-    Open your agent and go to **Tools**. Select **Add a tool**, **New tool**, then **Model Context Protocol**. Enter:
+    Open your agent and select **Tools → Add a tool**. Search for VoltView first. If your organisation has already added the server, select it and go to the next step.
+
+    To add a new server, choose **Add new → MCP** or **New tool → Model Context Protocol**. Use these settings.
 
     | Field | Value |
     | --- | --- |
@@ -87,18 +92,18 @@ Add VoltView to an agent in [Copilot Studio](https://copilotstudio.microsoft.com
     | Authentication | OAuth 2.0 |
     | Type | Dynamic discovery |
 
-    Select **Create**, then **Next**.
+    Select **Create**. If you see **Next**, select it. If you created the server from the separate **Tools** page, return to **Tools → Add a tool** in your agent and search for VoltView.
   </Step>
   <Step title="Connect and allow access">
-    Select **Create a new connection**. Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**. Select **Add to agent**.
+    Open **Not connected**, select **Create new connection**, then **Create**. Sign in to VoltView, check the account, business and number of sites, then select **Allow access**. Back in Studio, select the connection and choose **Add** or **Add to agent**.
   </Step>
   <Step title="Ask a question">
-    Test the agent and ask: "List my VoltView sites."
+    Open VoltView in the agent's **Tools** list. On the **Tools** tab, check that all eight tools appear. In the test chat, ask “List my VoltView sites.”
   </Step>
 </Steps>
 
 <Warning>
-Only allow access if you are connecting an agent you trust. Before you share an agent, check whether other people will use their own VoltView connection or yours.
+Microsoft hosts the return address for many organisations. Only allow access if you started the connection from an agent you trust. Before you share an agent, check whether other people will use their own VoltView connection or yours.
 </Warning>
 
 Your organisation's Power Platform data policies may block the connection. If so, ask your Microsoft admin to allow it. See [Microsoft's guide](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent).
@@ -107,13 +112,13 @@ Your organisation's Power Platform data policies may block the connection. If so
 
 <Steps>
   <Step title="Add VoltView">
-    Open [Connectors](https://grok.com/connectors) in Grok. Select **New Connector**, then **Custom**, and enter the server URL.
+    Open [Connect Apps](https://grok.com/connectors) in Grok on the web. Select **Add a custom connector**, enter `VoltView` as the name and paste the server URL. Leave **Headers** empty and select **Add MCP**.
   </Step>
   <Step title="Connect and allow access">
     Sign in to VoltView if you are asked to. Check the account, business and number of sites, then select **Allow access**.
   </Step>
   <Step title="Ask a question">
-    Start a new chat and ask: "List my VoltView sites."
+    Wait for **Connected**. In a new chat, select VoltView from the list of connected apps and ask “List my VoltView sites.”
   </Step>
 </Steps>
 
@@ -121,23 +126,23 @@ Your organisation's Power Platform data policies may block the connection. If so
 
 <Steps>
   <Step title="Add VoltView">
-    Run this command:
+    Open a terminal in a project you trust. Gemini CLI saves this connection in the project by default. If it asks you to trust the folder, review the project first. You can run `gemini` to review the prompt, then exit and run the following command.
 
     ```bash
     gemini mcp add --transport http voltview https://api.voltview.co.uk/mcp
     ```
   </Step>
   <Step title="Connect and allow access">
-    Start Gemini CLI and enter `/mcp auth voltview`. Your browser opens. Sign in to VoltView if you are asked to, then select **Allow access**.
+    Start `gemini` in the same folder. Enter `/mcp auth voltview` and confirm that you want to open the sign-in page. Sign in to VoltView, check your account and select **Allow access**.
   </Step>
   <Step title="Ask a question">
-    Enter `/mcp list` to check VoltView is connected, then ask: "List my VoltView sites."
+    Enter `/mcp list` to check VoltView is connected, then ask “List my VoltView sites.”
   </Step>
 </Steps>
 
 ## Cursor
 
-Add this to `~/.cursor/mcp.json`:
+Add VoltView to `~/.cursor/mcp.json` for all projects or `.cursor/mcp.json` for one trusted project. If the file already contains servers, add just the `voltview` entry inside `mcpServers` and keep the other entries.
 
 ```json
 {
@@ -149,11 +154,24 @@ Add this to `~/.cursor/mcp.json`:
 }
 ```
 
-Restart Cursor, open its MCP settings and connect VoltView. Your browser opens so you can sign in and select **Allow access**.
+In the desktop app, open the MCP settings and connect VoltView. Sign in to VoltView in your browser and select **Allow access**.
+
+### Cursor CLI
+
+From the project folder, run the following commands. If the server is already enabled, start with `agent mcp login voltview`.
+
+```bash
+agent mcp enable voltview
+agent mcp login voltview
+```
+
+Sign in to VoltView in the browser and select **Allow access**. Run `agent mcp list-tools voltview` to check which tools are available.
 
 ## VS Code
 
-Open the Command Palette, run **MCP: Add Server** and choose **HTTP**. Enter the server URL and name it `voltview`. Your browser opens so you can sign in and select **Allow access**.
+Open the Command Palette and run **MCP: Add Server**. Choose **HTTP**, enter the server URL and name the server `voltview`. Choose where to save the configuration.
+
+Run **MCP: List Servers**, select **voltview** and choose **Start Server** if it is stopped. Review the connection prompt and select **Allow**. Sign in to VoltView in your browser and select **Allow access**. To check the connection, select **Show Output** for the server and look for **Discovered 8 tools**.
 
 ## Other apps
 
@@ -161,13 +179,30 @@ VoltView only accepts sign-ins from the apps on this page. To connect another ap
 
 ## Questions to try
 
-Replace the site name with one of yours.
+Replace Riverside House with the name of one of your sites.
 
-- "How have my energy costs changed over the last five years?"
-- "How much electricity did High Street use last month? Show measured and estimated readings separately."
-- "Compare the modelled energy costs at High Street for the last two complete months."
-- "List the latest supplier bills for High Street."
-- "What electricity tariff is High Street on, and where did the rates come from?"
+**Finance Director**
+
+- “How much have our energy costs risen over the past 5 years?”
+- “How much are non-commodity costs going to go up over the next 5 years?”
+
+**Property Manager**
+
+- “What could we change to bring our energy costs down, and where should we start?”
+
+**Sustainability Manager**
+
+- “Which of our properties have the biggest opportunities to save energy?”
+
+**On-site Engineer**
+
+- “Is ventilation at Riverside House using more energy since 2023? Are there signs it needs a service?”
+
+**Property Owner**
+
+- “Would battery storage pay for itself at Riverside House? Show me the costs, potential savings and payback period.”
+
+For forecasts and battery payback, ask which figures come from VoltView and which are assumptions. Whole-building readings alone cannot isolate ventilation use or confirm a fault.
 
 ## What your assistant can read
 
@@ -196,7 +231,7 @@ AI assistants can make mistakes. Check important figures in VoltView or on the s
 
 ## Disconnect
 
-Open **Settings → Connected apps** in [VoltView](https://portal.voltview.co.uk/settings/connected-apps), find the assistant and select **Disconnect**.
+Open **Settings → Connected apps** in [VoltView](https://portal.voltview.co.uk/settings/connected-apps), find the assistant and select **Disconnect**. Removing the connector in your assistant alone can leave its VoltView connection active.
 
 If you connected with an API key, open **Settings → API keys** in [VoltView](https://portal.voltview.co.uk/settings/api-keys) and delete that key.
 
@@ -228,6 +263,6 @@ For help, email [support@voltview.co.uk](mailto:support@voltview.co.uk) with the
 - Server URL: `https://api.voltview.co.uk/mcp`
 - Transport: Streamable HTTP
 - Sign-in: OAuth 2.1 with PKCE, or an API key in the `x-api-key` header
-- Limit: 60 requests a minute for each connection
+- Each connection allows 60 tool calls a minute. Listing the tools does not count towards this limit.
 - Lists: 50 records a page by default, up to 100. Pass `nextOffset` as `offset` until it is null.
 - Periods: ISO 8601 times with a timezone. The start is included and the end is not. Daily and longer periods use UTC midnight, up to 1,000 time buckets.
