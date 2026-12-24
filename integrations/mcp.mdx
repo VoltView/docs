@@ -98,7 +98,7 @@ These steps cover Copilot Studio. A Microsoft 365 plugin that requires a client 
     Open **Not connected**, select **Create new connection**, then **Create**. Sign in to VoltView, check the account, business and number of sites, then select **Allow access**. Back in Studio, select the connection and choose **Add** or **Add to agent**.
   </Step>
   <Step title="Ask a question">
-    Open VoltView in the agent's **Tools** list. On the **Tools** tab, check that all eight tools appear. In the test chat, ask “List my VoltView sites.”
+    Open VoltView in the agent's **Tools** list. On the **Tools** tab, check that the [tools on this page](#what-your-assistant-can-read) appear. In the test chat, ask “List my VoltView sites.”
   </Step>
 </Steps>
 
@@ -171,7 +171,7 @@ Sign in to VoltView in the browser and select **Allow access**. Run `agent mcp l
 
 Open the Command Palette and run **MCP: Add Server**. Choose **HTTP**, enter the server URL and name the server `voltview`. Choose where to save the configuration.
 
-Run **MCP: List Servers**, select **voltview** and choose **Start Server** if it is stopped. Review the connection prompt and select **Allow**. Sign in to VoltView in your browser and select **Allow access**. To check the connection, select **Show Output** for the server and look for **Discovered 8 tools**.
+Run **MCP: List Servers**, select **voltview** and choose **Start Server** if it is stopped. Review the connection prompt and select **Allow**. Sign in to VoltView in your browser and select **Allow access**. To check the connection, select **Show Output** for the server and look for **Discovered 9 tools**.
 
 ## Other apps
 
@@ -214,6 +214,7 @@ For forecasts and battery payback, ask which figures come from VoltView and whic
 | `get_consumption` | Energy use in kWh over a period, with readings marked as measured or estimated. |
 | `get_modelled_costs` | Costs excluding VAT, calculated from readings and rates. These are separate from supplier bill totals. |
 | `get_cost_history` | How costs have changed over 1 to 10 years, for one site or all your sites. Costs exclude VAT, and the billed and estimated shares are shown. |
+| `get_non_commodity_forecast` | A forecast of electricity network, balancing, government scheme and Climate Change Levy charges to 2031/32, for one site or all your sites. Costs exclude VAT and wholesale energy. |
 | `list_invoices` | Supplier bill summaries, amounts and bill-check findings. |
 | `get_tariffs` | The rates, standing charges and contract dates stored for a site, with the source of each rate. |
 
@@ -222,12 +223,6 @@ Your assistant can only read sites your VoltView account can access. Sites you g
 Bill documents and download links are not shared. A bill is left out if it includes a supply you cannot access.
 
 Your assistant cannot change your VoltView data, link supplier accounts, switch supplier or request quotes through this connection.
-
-## Accuracy
-
-VoltView may not hold every bill or reading for a site. Ask which dates an answer covers and how much of it is estimated. A missing reading does not mean the site used no energy.
-
-AI assistants can make mistakes. Check important figures in VoltView or on the supplier bill before you act on them.
 
 ## Disconnect
 
